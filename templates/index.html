@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>JustBLR Biometric Converter</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, #2c3e50 0%, #3498db 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+        
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+        
+        .header p {
+            font-size: 1.1em;
+            opacity: 0.9;
+        }
+        
+        .content {
+            padding: 40px;
+        }
+        
+        .upload-area {
+            border: 3px dashed #3498db;
+            border-radius: 10px;
+            padding: 40px;
+            text-align: center;
+            margin-bottom: 30px;
+            transition: all 0.3s ease;
+            background: #f8f9fa;
+        }
+        
+        .upload-area:hover {
+            border-color: #2980b9;
+            background: #e8f4fc;
+        }
+        
+        .upload-area.dragover {
+            border-color: #e74c3c;
+            background: #ffeaea;
+        }
+        
+        .upload-icon {
+            font-size: 4em;
+            color: #3498db;
+            margin-bottom: 20px;
+        }
+        
+        .file-input {
+            display: none;
+        }
+        
+        .btn {
+            background: linear-gradient(135deg, #3498db 0%, #2980b9 100%);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 25px;
+            font-size: 1.1em;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin: 10px;
+        }
+        
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(52, 152, 219, 0.3);
+        }
+        
+        .btn:disabled {
+            background: #bdc3c7;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+        
+        .conversion-options {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            margin: 20px 0;
+        }
+        
+        .option-card {
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            padding: 20px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            flex: 1;
+        }
+        
+        .option-card.selected {
+            border-color: #3498db;
+            background: #e8f4fc;
+        }
+        
+        .option-card h3 {
+            color: #2c3e50;
+            margin-bottom: 10px;
+        }
+        
+        .option-card p {
+            color: #7f8c8d;
+            font-size: 0.9em;
+        }
+        
+        .preview-section {
+            margin-top: 30px;
+            display: none;
+        }
+        
+        .preview-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+            font-size: 0.9em;
+        }
+        
+        .preview-table th,
+        .preview-table td {
+            padding: 8px;
+            text-align: left;
+            border-bottom: 1px solid #e0e0e0;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            max-width: 200px;
+        }
+        
+        .preview-table th {
+            background: #f8f9fa;
+            font-weight: 600;
+            color: #2c3e50;
+        }
+        
+        .status-message {
+            padding: 15px;
+            border-radius: 8px;
+            margin: 15px 0;
+            text-align: center;
+            display: none;
+        }
+        
+        .status-success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        
+        .status-error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+        
+        .loading {
+            display: none;
+            text-align: center;
+            margin: 20px 0;
+        }
+        
+        .spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #3498db;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        .shift-info {
+            background: #e8f4fc;
+            border-left: 4px solid #3498db;
+            padding: 15px;
+            margin: 20px 0;
+            border-radius: 0 8px 8px 0;
+        }
+        
+        .shift-info h4 {
+            color: #2c3e50;
+            margin-bottom: 10px;
+        }
+        
+        .excel-tip {
+            background: #fff3cd;
+            border-left: 4px solid #ffc107;
+            padding: 10px;
+            margin: 10px 0;
+            border-radius: 0 8px 8px 0;
+            font-size: 0.9em;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🚀 JustBLR Biometric Converter</h1>
+            <p>Convert your biometric Excel data to Shift Assignment format</p>
+        </div>
+        
+        <div class="content">
+            <div class="shift-info">
+                <h4>📋 Supported Shift Types</h4>
+                <p><strong>Break Shift:</strong> Single 2-day shift (11:00 AM to 1:00 AM next day)</p>
+                <p><strong>Other Shifts:</strong> 2nd Shift, 3pm-1am, 11am-8pm, 5pm-1am, etc.</p>
+            </div>
+
+            <div class="excel-tip">
+                <strong>💡 Excel Tip:</strong> If you see ###### in datetime columns, double-click the column header to auto-fit the width.
+            </div>
+            
+            <div class="conversion-options">
+                <div class="option-card selected" data-type="shift_detailed">
+                    <h3>📅 Detailed Shift Assignment</h3>
+                    <p>Includes start_date, end_date with times</p>
+                </div>
+                <div class="option-card" data-type="shift_simple">
+                    <h3>🔄 Simple Shift Assignment</h3>
+                    <p>Only start_date (no times)</p>
+                </div>
+            </div>
+            
+            <div class="upload-area" id="uploadArea">
+                <div class="upload-icon">📤</div>
+                <h3>Upload Your Biometric Excel File</h3>
+                <p>Drag & drop your file here or click to browse</p>
+                <p style="font-size: 0.9em; color: #7f8c8d; margin-top: 10px;">
+                    Supported formats: .xlsx, .xls
+                </p>
+                <input type="file" id="fileInput" class="file-input" accept=".xlsx,.xls">
+                <button class="btn" onclick="document.getElementById('fileInput').click()">
+                    Choose File
+                </button>
+            </div>
+            
+            <div class="loading" id="loading">
+                <div class="spinner"></div>
+                <p>Processing your file...</p>
+            </div>
+            
+            <div class="status-message" id="statusMessage"></div>
+            
+            <div class="preview-section" id="previewSection">
+                <h3>📊 Conversion Preview</h3>
+                <div class="preview-table-container" id="previewTable"></div>
+                <button class="btn" id="downloadBtn" style="display: none;">
+                    📥 Download Converted File
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentFile = null;
+        let conversionType = 'shift_detailed';
+        
+        // Initialize conversion type selection
+        document.querySelectorAll('.option-card').forEach(card => {
+            card.addEventListener('click', function() {
+                document.querySelectorAll('.option-card').forEach(c => c.classList.remove('selected'));
+                this.classList.add('selected');
+                conversionType = this.dataset.type;
+            });
+        });
+        
+        // File input change handler
+        document.getElementById('fileInput').addEventListener('change', function(e) {
+            if (this.files.length > 0) {
+                handleFileUpload(this.files[0]);
+            }
+        });
+        
+        // Drag and drop handlers
+        const uploadArea = document.getElementById('uploadArea');
+        
+        uploadArea.addEventListener('dragover', function(e) {
+            e.preventDefault();
+            this.classList.add('dragover');
+        });
+        
+        uploadArea.addEventListener('dragleave', function(e) {
+            e.preventDefault();
+            this.classList.remove('dragover');
+        });
+        
+        uploadArea.addEventListener('drop', function(e) {
+            e.preventDefault();
+            this.classList.remove('dragover');
+            
+            if (e.dataTransfer.files.length > 0) {
+                handleFileUpload(e.dataTransfer.files[0]);
+            }
+        });
+        
+        function handleFileUpload(file) {
+            if (!file.name.endsWith('.xlsx') && !file.name.endsWith('.xls')) {
+                showStatus('Please upload an Excel file (.xlsx or .xls)', 'error');
+                return;
+            }
+            
+            currentFile = file;
+            uploadFile();
+        }
+        
+        function uploadFile() {
+            const formData = new FormData();
+            formData.append('file', currentFile);
+            formData.append('conversion_type', conversionType);
+            
+            showLoading(true);
+            hideStatus();
+            hidePreview();
+            
+            fetch('/upload', {
+                method: 'POST',
+                body: formData
+            })
+            .then(response => response.json())
+            .then(data => {
+                showLoading(false);
+                
+                if (data.success) {
+                    showStatus(`✅ Successfully converted ${data.records} records!`, 'success');
+                    showPreview(data.preview);
+                    setupDownload(data.filename);
+                } else {
+                    showStatus(`❌ Error: ${data.error}`, 'error');
+                }
+            })
+            .catch(error => {
+                showLoading(false);
+                showStatus(`❌ Upload failed: ${error.message}`, 'error');
+            });
+        }
+        
+        function showLoading(show) {
+            document.getElementById('loading').style.display = show ? 'block' : 'none';
+        }
+        
+        function showStatus(message, type) {
+            const statusEl = document.getElementById('statusMessage');
+            statusEl.textContent = message;
+            statusEl.className = `status-message status-${type}`;
+            statusEl.style.display = 'block';
+        }
+        
+        function hideStatus() {
+            document.getElementById('statusMessage').style.display = 'none';
+        }
+        
+        function showPreview(data) {
+            if (!data || data.length === 0) return;
+            
+            const previewSection = document.getElementById('previewSection');
+            const previewTable = document.getElementById('previewTable');
+            
+            let tableHTML = `
+                <table class="preview-table">
+                    <thead>
+                        <tr>
+                            ${Object.keys(data[0]).map(key => `<th>${key}</th>`).join('')}
+                        </tr>
+                    </thead>
+                    <tbody>
+                        ${data.map(row => `
+                            <tr>
+                                ${Object.values(row).map(value => `<td title="${value}">${value}</td>`).join('')}
+                            </tr>
+                        `).join('')}
+                    </tbody>
+                </table>
+                <p style="font-size: 0.8em; color: #666; margin-top: 10px;">
+                    💡 <strong>Excel Tip:</strong> If columns show ######, double-click the column headers to auto-fit width.
+                </p>
+            `;
+            
+            previewTable.innerHTML = tableHTML;
+            previewSection.style.display = 'block';
+        }
+        
+        function hidePreview() {
+            document.getElementById('previewSection').style.display = 'none';
+            document.getElementById('downloadBtn').style.display = 'none';
+        }
+        
+        function setupDownload(filename) {
+            const downloadBtn = document.getElementById('downloadBtn');
+            downloadBtn.style.display = 'block';
+            downloadBtn.onclick = function() {
+                window.location.href = `/download/${filename}`;
+            };
+        }
+        
+        // Click on upload area to trigger file input
+        uploadArea.addEventListener('click', function(e) {
+            if (e.target.tagName !== 'INPUT' && e.target.tagName !== 'BUTTON') {
+                document.getElementById('fileInput').click();
+            }
+        });
+    </script>
+</body>
+</html>
